@@ -3,69 +3,333 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOJO DASHBOARD — Key Admin</title>
+  <title>GOJO KEY ADMIN</title>
   <style>
-    body { margin:0; font-family:system-ui,sans-serif; background:#07080f; color:#fff; padding:20px; }
-    .card { max-width:520px; margin:20px auto; background:#101322; border:1px solid #2e3458; border-radius:12px; padding:18px; }
-    h1 { margin:0 0 12px; font-size:1.3rem; color:#a78bfa; }
-    input, button { width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #2e3458; background:#0b0d18; color:#fff; }
-    button { background:#7c3aed; border:none; font-weight:600; cursor:pointer; }
-    button.danger { background:#ef4444; width:auto; margin:0; padding:6px 10px; }
-    .item { display:flex; justify-content:space-between; align-items:center; background:#0b0d18; padding:8px 10px; border-radius:8px; margin-top:6px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1b1138 0%, #090714 55%, #05040a 100%);
+      color: #f4f2ff;
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .card {
+      background: rgba(18, 15, 34, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      font-size: 1.45rem;
+      text-align: center;
+      background: linear-gradient(90deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .sub { text-align: center; font-size: 0.85rem; color: #a5a3c2; margin-bottom: 16px; }
+    h2 { font-size: 1.05rem; margin-bottom: 12px; color: #e2e0ff; }
+    label { display: block; font-size: 0.8rem; color: #b7b4d9; margin-bottom: 6px; margin-top: 10px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      background: #0d0b1a;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-row .btn { margin-top: 0; }
+    .btn-secondary { background: #262242; border: 1px solid rgba(167, 139, 250, 0.35); }
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: #0ea5e9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+    .status {
+      font-size: 0.85rem;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      display: none;
+      word-break: break-word;
+    }
+    .status.err { background: rgba(239, 68, 68, 0.15); color: #fecaca; }
+    .cred-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0d0b1a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: none;
+    }
+    .cred-box code { color: #7dd3fc; font-size: 0.95rem; }
+    .user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0d0b1a;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .user-meta { font-size: 0.85rem; line-height: 1.4; word-break: break-all; }
+    .user-meta span { color: #94a3b8; font-size: 0.78rem; display: block; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.3);
+      color: #ddd6fe;
+      margin-left: 6px;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>GOJO DASHBOARD — Admin Key Generator</h1>
-    <input id="apiUrl" value="https://gojo-loud-backend.onrender.com" placeholder="Render Backend URL" />
-    <input id="masterKey" type="password" placeholder="Admin Master Key (from config.json)" />
-    <input id="newUser" placeholder="New Login ID (leave blank for random)" />
-    <input id="newPass" placeholder="New Password (leave blank for random)" />
-    <button onclick="generateKey()">Generate Login ID & Password</button>
-    <p id="out" style="color:#22d3ee;"></p>
-    <button onclick="loadAll()">Load All Authorized Users</button>
-    <div id="list"></div>
+  <div class="wrap">
+    <h1>GOJO KEY ADMIN</h1>
+    <div class="sub">ID & Password Generator • Connected to gojo-loud-backend2</div>
+
+    <!-- LOGIN CARD -->
+    <div class="card" id="loginCard">
+      <h2>Admin Unlock</h2>
+      <label for="backendUrl">Backend URL</label>
+      <input id="backendUrl" type="text" value="https://gojo-loud-backend2.onrender.com" />
+
+      <label for="masterKey">Master Key</label>
+      <input id="masterKey" type="password" placeholder="Enter Master Key" />
+
+      <button class="btn" onclick="unlockAdmin()">Unlock Portal</button>
+      <div class="status" id="loginStatus"></div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div id="adminPanel" class="hidden">
+      <div class="card">
+        <h2>Generate New ID & Password</h2>
+        <label for="newUsername">Custom ID / Username (leave blank for random)</label>
+        <input id="newUsername" type="text" placeholder="e.g. vicky_01" />
+
+        <label for="newPassword">Custom Password (leave blank for random)</label>
+        <input id="newPassword" type="text" placeholder="Leave blank to auto-generate" />
+
+        <label for="newRole">Role</label>
+        <select id="newRole">
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+        </select>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="fillRandom()">Random Fill</button>
+          <button class="btn" onclick="generateUser()">Create ID & Pass</button>
+        </div>
+
+        <div class="cred-box" id="createdBox">
+          <div style="margin-bottom:6px;"><strong>New Login Created:</strong></div>
+          <div>ID: <code id="outId"></code></div>
+          <div>Pass: <code id="outPass"></code></div>
+          <button class="btn" style="margin-top:10px;" onclick="copyLatest()">Copy ID & Password</button>
+        </div>
+        <div class="status" id="genStatus"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin-bottom:0;">Active Users</h2>
+          <button class="btn-copy" style="margin-right:0;" onclick="loadUsers()">Refresh</button>
+        </div>
+        <div id="userList" style="margin-top:10px;font-size:0.85rem;color:#94a3b8;">Loading...</div>
+      </div>
+
+      <button class="btn btn-secondary" onclick="logoutAdmin()">Lock Admin Portal</button>
+    </div>
   </div>
 
-<script>
-async function generateKey() {
-  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
-  const key = document.getElementById('masterKey').value.trim();
-  const res = await fetch(api + '/api/admin/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
-    body: JSON.stringify({
-      username: document.getElementById('newUser').value.trim(),
-      password: document.getElementById('newPass').value.trim()
-    })
-  });
-  const d = await res.json();
-  document.getElementById('out').innerText = res.ok ? `Created -> ID: ${d.username} | PASS: ${d.password}` : (d.error || 'Error');
-  loadAll();
-}
+  <script>
+    const getBase = () => document.getElementById("backendUrl").value.trim().replace(/\/+$/, "");
+    let masterKey = sessionStorage.getItem("gojo_master_key") || "";
+    let lastCreated = "";
 
-async function loadAll() {
-  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
-  const key = document.getElementById('masterKey').value.trim();
-  const res = await fetch(api + '/api/admin/users', { headers: { 'X-Admin-Key': key } });
-  const d = await res.json();
-  if (!res.ok) { document.getElementById('out').innerText = d.error || 'Unauthorized'; return; }
-  const logins = d.dashboard_logins || {};
-  document.getElementById('list').innerHTML = Object.entries(logins).map(([u, m]) =>
-    `<div class="item"><span><b>${u}</b> | Pass: ${m.password}</span><button class="danger" onclick="revoke('${u}')">Delete</button></div>`
-  ).join('');
-}
+    function showStatus(id, msg, isErr = false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = "status" + (isErr ? " err" : "");
+      el.style.display = "block";
+    }
 
-async function revoke(username) {
-  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
-  const key = document.getElementById('masterKey').value.trim();
-  await fetch(api + '/api/admin/revoke', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
-    body: JSON.stringify({ username })
-  });
-  loadAll();
-}
-</script>
+    function randStr(len, chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789") {
+      let s = "";
+      for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    function fillRandom() {
+      document.getElementById("newUsername").value = "gojo_" + randStr(4, "abcdefghijklmnopqrstuvwxyz0123456789");
+      document.getElementById("newPassword").value = randStr(10);
+    }
+
+    async function unlockAdmin() {
+      const key = document.getElementById("masterKey").value.trim();
+      if (!key) return showStatus("loginStatus", "Enter your Master Key first.", true);
+      masterKey = key;
+      showStatus("loginStatus", "Checking Master Key...");
+      const ok = await loadUsers(true);
+      if (ok) {
+        sessionStorage.setItem("gojo_master_key", masterKey);
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+      } else {
+        showStatus("loginStatus", "Invalid Master Key or backend endpoint missing.", true);
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("gojo_master_key");
+      masterKey = "";
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    async function loadUsers(silent = false) {
+      try {
+        const res = await fetch(`${getBase()}/api/admin/users`, {
+          headers: { "X-Master-Key": masterKey }
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        const users = Array.isArray(data.users) ? data.users : Object.entries(data.users || {}).map(([u, v]) => ({ username: u, ...(typeof v === "object" ? v : {}) }));
+        const list = document.getElementById("userList");
+        if (!users.length) {
+          list.innerHTML = "<div style='padding:8px 0;color:#94a3b8;'>No users found yet.</div>";
+          return true;
+        }
+        list.innerHTML = users.map(u => {
+          const uname = u.username || u.id || "unknown";
+          const role = u.role || "user";
+          const isOwner = uname === "gojo_owner";
+          return `
+            <div class="user-item">
+              <div class="user-meta">
+                <strong>${uname}</strong><span class="badge">${role}</span>
+                <span>${u.password ? "Pass: " + u.password : "Active login"}</span>
+              </div>
+              ${isOwner ? "<span style='font-size:0.75rem;color:#64748b;'>Owner</span>" : `<button class="btn-danger" onclick="removeUser('${uname}')">Remove</button>`}
+            </div>
+          `;
+        }).join("");
+        return true;
+      } catch (e) {
+        if (!silent) showStatus("genStatus", "Could not reach backend: " + e.message, true);
+        return false;
+      }
+    }
+
+    async function generateUser() {
+      let username = document.getElementById("newUsername").value.trim();
+      let password = document.getElementById("newPassword").value.trim();
+      const role = document.getElementById("newRole").value;
+      if (!username) username = "gojo_" + randStr(4, "abcdefghijklmnopqrstuvwxyz0123456789");
+      if (!password) password = randStr(10);
+
+      try {
+        const res = await fetch(`${getBase()}/api/admin/users/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": masterKey
+          },
+          body: JSON.stringify({ username, password, role })
+        });
+        const data = await res.json();
+        if (!res.ok) return showStatus("genStatus", data.error || "Failed to create user.", true);
+
+        const finalId = data.username || username;
+        const finalPass = data.password || password;
+        document.getElementById("outId").textContent = finalId;
+        document.getElementById("outPass").textContent = finalPass;
+        document.getElementById("createdBox").style.display = "block";
+        lastCreated = `ID: ${finalId}\nPassword: ${finalPass}`;
+        showStatus("genStatus", `Created ${finalId} successfully.`);
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newPassword").value = "";
+        loadUsers(true);
+      } catch (e) {
+        showStatus("genStatus", "Error: " + e.message, true);
+      }
+    }
+
+    async function removeUser(username) {
+      if (!confirm(`Remove user "${username}"?`)) return;
+      try {
+        const res = await fetch(`${getBase()}/api/admin/users/delete`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": masterKey
+          },
+          body: JSON.stringify({ username })
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          return showStatus("genStatus", d.error || "Delete failed.", true);
+        }
+        showStatus("genStatus", `Removed ${username}.`);
+        loadUsers(true);
+      } catch (e) {
+        showStatus("genStatus", "Error: " + e.message, true);
+      }
+    }
+
+    function copyLatest() {
+      if (!lastCreated) return;
+      navigator.clipboard.writeText(lastCreated).then(() => {
+        showStatus("genStatus", "Copied ID & Password to clipboard.");
+      });
+    }
+
+    if (masterKey) {
+      document.getElementById("masterKey").value = masterKey;
+      unlockAdmin();
+    }
+  </script>
 </body>
 </html>
