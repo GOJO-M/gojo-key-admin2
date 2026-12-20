@@ -230,7 +230,7 @@
     async function loadUsers(silent = false) {
       try {
         const res = await fetch(`${getBase()}/api/admin/users`, {
-          headers: { "X-Master-Key": masterKey }
+          headers: { "X-Admin-Key": masterKey }
         });
         if (!res.ok) return false;
         const data = await res.json();
@@ -274,7 +274,7 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-Master-Key": masterKey
+            "X-Admin-Key": masterKey
           },
           body: JSON.stringify({ username, password, role })
         });
@@ -303,7 +303,7 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-Master-Key": masterKey
+            "X-Admin-Key": masterKey
           },
           body: JSON.stringify({ username })
         });
