@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOJO DASHBOARD — Key Admin</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#07080f; color:#fff; padding:20px; }
+    .card { max-width:520px; margin:20px auto; background:#101322; border:1px solid #2e3458; border-radius:12px; padding:18px; }
+    h1 { margin:0 0 12px; font-size:1.3rem; color:#a78bfa; }
+    input, button { width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #2e3458; background:#0b0d18; color:#fff; }
+    button { background:#7c3aed; border:none; font-weight:600; cursor:pointer; }
+    button.danger { background:#ef4444; width:auto; margin:0; padding:6px 10px; }
+    .item { display:flex; justify-content:space-between; align-items:center; background:#0b0d18; padding:8px 10px; border-radius:8px; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>GOJO DASHBOARD — Admin Key Generator</h1>
+    <input id="apiUrl" value="https://gojo-loud-backend.onrender.com" placeholder="Render Backend URL" />
+    <input id="masterKey" type="password" placeholder="Admin Master Key (from config.json)" />
+    <input id="newUser" placeholder="New Login ID (leave blank for random)" />
+    <input id="newPass" placeholder="New Password (leave blank for random)" />
+    <button onclick="generateKey()">Generate Login ID & Password</button>
+    <p id="out" style="color:#22d3ee;"></p>
+    <button onclick="loadAll()">Load All Authorized Users</button>
+    <div id="list"></div>
+  </div>
+
+<script>
+async function generateKey() {
+  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('masterKey').value.trim();
+  const res = await fetch(api + '/api/admin/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+    body: JSON.stringify({
+      username: document.getElementById('newUser').value.trim(),
+      password: document.getElementById('newPass').value.trim()
+    })
+  });
+  const d = await res.json();
+  document.getElementById('out').innerText = res.ok ? `Created -> ID: ${d.username} | PASS: ${d.password}` : (d.error || 'Error');
+  loadAll();
+}
+
+async function loadAll() {
+  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('masterKey').value.trim();
+  const res = await fetch(api + '/api/admin/users', { headers: { 'X-Admin-Key': key } });
+  const d = await res.json();
+  if (!res.ok) { document.getElementById('out').innerText = d.error || 'Unauthorized'; return; }
+  const logins = d.dashboard_logins || {};
+  document.getElementById('list').innerHTML = Object.entries(logins).map(([u, m]) =>
+    `<div class="item"><span><b>${u}</b> | Pass: ${m.password}</span><button class="danger" onclick="revoke('${u}')">Delete</button></div>`
+  ).join('');
+}
+
+async function revoke(username) {
+  const api = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('masterKey').value.trim();
+  await fetch(api + '/api/admin/revoke', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+    body: JSON.stringify({ username })
+  });
+  loadAll();
+}
+</script>
+</body>
+</html>
