@@ -129,7 +129,6 @@
     <h1>GOJO KEY ADMIN</h1>
     <div class="sub">ID & Password Generator • Connected to gojo-loud-backend2</div>
 
-    <!-- LOGIN CARD -->
     <div class="card" id="loginCard">
       <h2>Admin Unlock</h2>
       <label for="backendUrl">Backend URL</label>
@@ -142,7 +141,6 @@
       <div class="status" id="loginStatus"></div>
     </div>
 
-    <!-- MAIN PANEL -->
     <div id="adminPanel" class="hidden">
       <div class="card">
         <h2>Generate New ID & Password</h2>
@@ -236,7 +234,8 @@
         });
         if (!res.ok) return false;
         const data = await res.json();
-        const users = Array.isArray(data.users) ? data.users : Object.entries(data.users || {}).map(([u, v]) => ({ username: u, ...(typeof v === "object" ? v : {}) }));
+        const logins = data.dashboard_logins || {};
+        const users = Object.entries(logins).map(([u, v]) => ({ username: u, ...(typeof v === "object" ? v : {}) }));
         const list = document.getElementById("userList");
         if (!users.length) {
           list.innerHTML = "<div style='padding:8px 0;color:#94a3b8;'>No users found yet.</div>";
@@ -271,7 +270,7 @@
       if (!password) password = randStr(10);
 
       try {
-        const res = await fetch(`${getBase()}/api/admin/users/create`, {
+        const res = await fetch(`${getBase()}/api/admin/generate`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -300,8 +299,8 @@
     async function removeUser(username) {
       if (!confirm(`Remove user "${username}"?`)) return;
       try {
-        const res = await fetch(`${getBase()}/api/admin/users/delete`, {
-          method: "DELETE",
+        const res = await fetch(`${getBase()}/api/admin/revoke`, {
+          method: "POST",
           headers: {
             "Content-Type": "application/json",
             "X-Master-Key": masterKey
